@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Topical Relevance Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  </head>
+  <body>
+
+    <!-- ─── UPLOAD VIEW ─── -->
+    <div id="uploadView" class="view active">
+      <div class="upload-bg">
+        <div class="upload-grid"></div>
+      </div>
+      <div class="upload-panel">
+        <div class="upload-brand">
+          <svg class="u-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="10" fill="rgba(74,222,128,0.08)" stroke="rgba(74,222,128,0.25)" stroke-width="1"/>
+            <path d="M10 38 L10 22 L19 15 L28 22 L37 15 L37 38" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="19" cy="28" r="3.5" fill="rgba(74,222,128,0.85)"/>
+            <circle cx="28" cy="24" r="2.5" fill="rgba(74,222,128,0.5)"/>
+            <path d="M19 28 L28 24" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="2 2.5" opacity="0.7"/>
+          </svg>
+          <span class="u-badge">RELEVANCE ENGINE</span>
+        </div>
+        <h1 class="upload-title">Topical Relevance Dashboard</h1>
+        <p class="upload-sub">Drop your CSV export to visualise content gaps, mention insights, and platform performance across your URL portfolio.</p>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dz-inner">
+            <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+              <path d="M14 30 L24 20 L34 30" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 20 L24 40" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M8 18 C8 11 13 6 24 6 C35 6 40 11 40 18" stroke="rgba(74,222,128,0.3)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+            </svg>
+            <span class="dz-main">Drag &amp; drop CSV here</span>
+            <span class="dz-sub">or <u>click to browse</u> · max 10 MB</span>
+          </div>
+          <input type="file" id="fileInput" accept=".csv" hidden />
+        </div>
+
+        <div class="upload-meta">
+          <div class="um-item"><span class="um-dot"></span>Date · Brand · URL · Title</div>
+          <div class="um-item"><span class="um-dot"></span>Platform · Category · URL Type</div>
+          <div class="um-item"><span class="um-dot"></span>Mentions · Schema · Action Points</div>
+        </div>
+
+        <div id="uploadError" class="u-err"></div>
+      </div>
+    </div>
+
+    <!-- ─── DASHBOARD VIEW ─── -->
+    <div id="dashboardView" class="view">
+
+      <!-- LEFT NAV RAIL -->
+      <nav class="rail">
+        <div class="rail-brand">
+          <svg class="rail-logo" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="10" fill="rgba(74,222,128,0.08)" stroke="rgba(74,222,128,0.25)" stroke-width="1"/>
+            <path d="M10 38 L10 22 L19 15 L28 22 L37 15 L37 38" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="19" cy="28" r="3.5" fill="rgba(74,222,128,0.85)"/>
+            <circle cx="28" cy="24" r="2.5" fill="rgba(74,222,128,0.5)"/>
+          </svg>
+        </div>
+        <div class="rail-nav">
+          <button class="rail-btn active" data-tab="overview" title="Overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="rail-btn" data-tab="insights" title="Insights">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 17l4-4 4 4 6-6 4 4"/><path d="M21 5h-4"/><path d="M21 5v4"/></svg>
+            <span>Insights</span>
+          </button>
+          <button class="rail-btn" data-tab="explorer" title="Data Explorer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 9v12"/></svg>
+            <span>Explorer</span>
+          </button>
+        </div>
+        <div class="rail-foot">
+          <button class="rail-btn rail-btn-sm" id="newFileBtn" title="Load new file">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- MAIN CONTENT -->
+      <main class="content">
+
+        <!-- HEADER BAR -->
+        <header class="contentbar">
+          <div class="cb-left">
+            <h2 class="cb-title" id="tabTitle">Overview</h2>
+            <span class="cb-sub" id="tabSub">Portfolio-wide performance</span>
+          </div>
+          <div class="cb-right">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="globalSearch" placeholder="Search titles, URLs, brands…" />
+            </div>
+            <div class="file-chip">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span id="fileName">file.csv</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ═══ OVERVIEW TAB ═══ -->
+        <section class="tab tab-active" id="tab-overview">
+
+          <!-- KPI cards -->
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kTotal">0</span>
+                <span class="kpi-lbl">Total Rows</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kUrls">0</span>
+                <span class="kpi-lbl">Unique URLs</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kDomains">0</span>
+                <span class="kpi-lbl">Unique Domains</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-yellow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kPlatforms">0</span>
+                <span class="kpi-lbl">Platforms</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kCategories">0</span>
+                <span class="kpi-lbl">Categories</span>
+              </div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-icon kpi-icon-orange"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="m4.93 10.93 4.24 4.24"/><path d="M2 18h6"/><path d="M16 18h6"/><path d="m14.83 15.17 4.24-4.24"/><circle cx="12" cy="14" r="4"/></svg></div>
+              <div class="kpi-body">
+                <span class="kpi-val" id="kMentions">0</span>
+                <span class="kpi-lbl">Total Mentions</span>
+                <span class="kpi-meta" id="kBrandRate">— brand mentioned</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 1: Category split + Top platforms -->
+          <div class="grid-row r-7-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Category Distribution</h3>
+                  <p class="card-sub">Where your content lives across the portfolio</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-h-220"><canvas id="chCategory"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Top Platforms</h3>
+                  <p class="card-sub">By total rows</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="rank-list" id="rankPlatforms"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: URL Types + Domains + Schema -->
+          <div class="grid-row r-4-4-4">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">URL Types</h3>
+                  <p class="card-sub">Content surface mix</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-h-180"><canvas id="chUrlType"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Top Domains</h3>
+                  <p class="card-sub">Most-cited sources</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="rank-list compact" id="rankDomains"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Schema Coverage</h3>
+                  <p class="card-sub">Structured data usage</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-h-180"><canvas id="chSchema"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Mention performance + Brand mention -->
+          <div class="grid-row r-7-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Mention Volume by Platform</h3>
+                  <p class="card-sub">Total brand mentions counted per platform</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-h-260"><canvas id="chMentionPlatform"></canvas></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Brand Mentioned</h3>
+                  <p class="card-sub">Pages featuring the brand</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-h-260"><canvas id="chBrand"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ INSIGHTS TAB ═══ -->
+        <section class="tab" id="tab-insights">
+          <div class="grid-row r-6-6">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Top Action Points</h3>
+                  <p class="card-sub">Most frequently recommended actions</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="insight-list" id="insightActions"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Top Gap Opportunities</h3>
+                  <p class="card-sub">Recurring content gaps</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="insight-list" id="insightGaps"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-row r-6-6">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Categories × Platforms</h3>
+                  <p class="card-sub">Where each category appears most</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="heatmap-wrap"><div class="heatmap" id="heatmap"></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3 class="card-title">Highest-Mention URLs</h3>
+                  <p class="card-sub">Top 10 URLs by mention count</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="topurls-list" id="topUrls"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ EXPLORER TAB ═══ -->
+        <section class="tab" id="tab-explorer">
+          <div class="card no-pad">
+            <div class="filterbar">
+              <select id="fPlatform"><option value="">All Platforms</option></select>
+              <select id="fCategory"><option value="">All Categories</option></select>
+              <select id="fUrlType"><option value="">All URL Types</option></select>
+              <select id="fBrandMentioned"><option value="">Brand Mentioned</option></select>
+              <select id="fSchema"><option value="">All Schema</option></select>
+              <select id="fDomain"><option value="">All Domains</option></select>
+              <button class="btn-secondary" id="resetFilters">Reset</button>
+              <span class="filter-count" id="filterCount"></span>
+              <button class="btn-primary" id="exportCsv">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Export CSV
+              </button>
+            </div>
+
+            <div class="tbl-scroll">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th class="srt" data-col="Date">Date</th>
+                    <th class="srt" data-col="Brand">Brand</th>
+                    <th>URL</th>
+                    <th class="srt" data-col="Title">Title</th>
+                    <th class="srt" data-col="Platform Name">Platform</th>
+                    <th class="srt" data-col="Category">Category</th>
+                    <th class="srt" data-col="URL Type">Type</th>
+                    <th class="srt" data-col="Brand Mentioned">Brand?</th>
+                    <th class="srt num" data-col="Mention Count">Mentions</th>
+                    <th class="srt" data-col="Schema">Schema</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pager">
+              <div class="pager-info">
+                Showing <span id="pageStart">0</span>–<span id="pageEnd">0</span> of <span id="pageTotal">0</span>
+              </div>
+              <div class="pager-ctrl">
+                <button class="btn-pg" id="prevPage">←</button>
+                <span class="pg-text" id="pageInfo">1 / 1</span>
+                <button class="btn-pg" id="nextPage">→</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- DETAIL DRAWER -->
+      <div class="drawer-overlay" id="drawerOverlay"></div>
+      <div class="drawer" id="drawer">
+        <div class="drawer-head">
+          <div class="drawer-title">
+            <span class="drawer-eyebrow">ROW DETAIL</span>
+            <span class="drawer-name" id="drawerName">—</span>
+          </div>
+          <button class="drawer-x" id="drawerClose" aria-label="Close">✕</button>
+        </div>
+        <div class="drawer-body" id="drawerBody"></div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
